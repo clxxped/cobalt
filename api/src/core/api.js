@@ -332,7 +332,7 @@ export const runAPI = async (express, app, __dirname, isPrimary = true) => {
         const result = await getPlaylistLinks(playlistUrl);
 
         if (result.error) {
-            return fail(res, `error.api.${result.error}`);
+            return fail(res, `error.api.${result.error}`, result.context);
         }
 
         return res.status(200).json(result.urls);
