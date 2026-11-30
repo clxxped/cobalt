@@ -101,6 +101,6 @@ export async function getPlaylistLinks(playlistUrl) {
 
         return { error: "playlist.invalid_link", status: 400 };
     } catch (error) {
-        return { error: "playlist.fetch_error", status: 500 };
+        return { error: "playlist.fetch_error", context: error.message, status: 500 };
     }
 }
