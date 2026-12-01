@@ -50,7 +50,10 @@ export default async function match({ host, patternMatch, params, authType, retr
         }
 
         requestIP = freebind.ip.random(env.freebindCIDR);
-        dispatcher = freebind.dispatcherFromIP(requestIP, { strict: false });
+        dispatcher = freebind.dispatcherFromIP(requestIP, {
+            strict: false,
+            maxHeaderSize: env.httpMaxHeaderSize,
+        });
     }
 
     if (env.sourceIps) {
@@ -59,12 +62,18 @@ export default async function match({ host, patternMatch, params, authType, retr
         }
 
         requestIP = env.sourceIps[Math.floor(Math.random() * env.sourceIps.length)];
-        dispatcher = freebind.dispatcherFromIP(requestIP, { strict: false });
+        dispatcher = freebind.dispatcherFromIP(requestIP, {
+            strict: false,
+            maxHeaderSize: env.httpMaxHeaderSize,
+        });
     }
 
     if (env.proxies) {
         proxyToUse = env.proxies[Math.floor(Math.random() * env.proxies.length)];
-        dispatcher = new ProxyAgent(proxyToUse);
+        dispatcher = new ProxyAgent({
+            uri: proxyToUse,
+            maxHeaderSize: env.httpMaxHeaderSize,
+        });
     }
 
     try {
