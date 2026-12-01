@@ -1,4 +1,5 @@
 import ipaddr from "ipaddr.js";
+import http from "http";
 import { Constants } from "youtubei.js";
 import { services } from "../processing/service-config.js";
 import { updateEnv, canonicalEnv, env as currentEnv } from "../config.js";
@@ -100,6 +101,7 @@ export const loadEnvs = (env = process.env) => {
             && parseInt(env.PROCESSING_PRIORITY),
 
         externalProxy: env.API_EXTERNAL_PROXY,
+        httpMaxHeaderSize: (env.HTTP_MAX_HEADER_SIZE && parseInt(env.HTTP_MAX_HEADER_SIZE)) || Math.max(32768, http.maxHeaderSize),
 
         flareSolverrURL: env.FLARESOLVERR_URL,
 
