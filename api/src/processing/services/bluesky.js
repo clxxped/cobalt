@@ -73,7 +73,7 @@ const extractVideo = async ({ media, filename, dispatcher }) => {
     }
 }
 
-const extractImages = ({ getPost, filename, alwaysProxy }) => {
+const extractImages = async ({ getPost, filename, alwaysProxy }) => {
     const images = getPost?.thread?.post?.embed?.images;
 
     if (!images || images.length === 0) {
@@ -86,9 +86,9 @@ const extractImages = ({ getPost, filename, alwaysProxy }) => {
         filename: `${filename}.jpg`,
     }
 
-    const picker = images.map((image, i) => {
+    const picker = await Promise.all(images.map(async (image, i) => {
         let url = image.fullsize;
-        let proxiedImage = createStream({
+        let proxiedImage = await createStream({
             service: "bluesky",
             type: "proxy",
             url,
@@ -102,7 +102,7 @@ const extractImages = ({ getPost, filename, alwaysProxy }) => {
             url,
             thumb: proxiedImage,
         }
-    });
+    }));
 
     return { picker };
 }
@@ -171,7 +171,7 @@ export default async function ({ user, post, alwaysProxy, dispatcher }) {
             })
 
         case "app.bsky.embed.images#view":
-            return extractImages({
+            return await extractImages({
                 getPost,
                 filename,
                 alwaysProxy

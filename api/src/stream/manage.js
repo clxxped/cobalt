@@ -19,7 +19,7 @@ const streamCache = new Store('streams');
 
 const internalStreamCache = new Map();
 
-export function createStream(obj) {
+export async function createStream(obj) {
     const streamID = nanoid(),
         iv = randomBytes(16).toString('base64url'),
         secret = randomBytes(32).toString('base64url'),
@@ -49,10 +49,7 @@ export function createStream(obj) {
             subtitles: obj.subtitles,
         };
 
-    // FIXME: this is now a Promise, but it is not awaited
-    //        here. it may happen that the stream is not
-    //        stored in the Store before it is requested.
-    streamCache.set(
+    await streamCache.set(
         streamID,
         encryptStream(streamData, iv, secret),
         env.streamLifespan
@@ -75,7 +72,7 @@ export function createStream(obj) {
     return streamLink.toString();
 }
 
-export function createProxyTunnels(info) {
+export async function createProxyTunnels(info) {
     const proxyTunnels = [];
 
     let urls = info.url;
@@ -124,7 +121,7 @@ export function createProxyTunnels(info) {
         );
     }
 
-    return proxyTunnels;
+    return Promise.all(proxyTunnels);
 }
 
 export function getInternalTunnel(id) {
