@@ -324,6 +324,8 @@ export const runAPI = async (express, app, __dirname, isPrimary = true) => {
             streamInfo.range = req.headers['range'];
         }
 
+        streamInfo.method = req.method;
+
         return stream(res, streamInfo);
     });
 
